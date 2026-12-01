@@ -1159,7 +1159,7 @@ body[data-cm-ui] ${F} [class*="_centerCol"] :is([class*="_headerActions"], [clas
     function beamDuration(w, h, r = 8) { return Math.max(2000, beamPath(w, h, r).total / BEAM_SPEED * 1000); }
 
     function attach(root) {
-      root.setAttribute(ATTR, '1.7.2'); // value = plugin build, handy to confirm a reload took effect
+      root.setAttribute(ATTR, '1.7.3'); // value = plugin build, handy to confirm a reload took effect
       const tracks = new Map(); // container -> { hl, row, s, v, at, raf, restore }
 
       function trackFor(box, kind) {
@@ -5720,33 +5720,54 @@ body:not([data-hanmo-native]) :is([data-composer-stat] [class*="_pill"]){color:c
 body:not([data-hanmo-native]) :is([data-composer-stat] button[class*="_pill"]:hover,[data-composer-stat] button[class*="_pill"][aria-expanded=true]){color:var(--dsw-alias-label-primary)}
 body:not([data-hanmo-native]) :is([data-composer-stat]~[class*="_sep"]){color:color-mix(in srgb,var(--dsw-alias-label-primary) 45%,transparent)}
 body:not([data-hanmo-native]) [data-composer-dock] [class*="_root"] > button[aria-haspopup="dialog"]:has(> svg circle):not(:hover):not([aria-expanded=true]){color:color-mix(in srgb,var(--dsw-alias-label-primary) 82%,transparent)}
-/* the stats float over the file body, which now runs under the composer: back
-   each pill and dot with a near-opaque chip of the page colour so the text stays
-   readable over code. The spread shadow widens the chip without moving layout.
-   Glass mode empties bg-base inside the frame, so read the colour captured on
-   <body> (--cm-base) first. */
-/* the context-usage ring + percent at the far right is a separate component
-   (ContextMeter; its hashed class prefix differs per DSH build, e.g. JObwrW_ in
-   the web build and _01Njla_ in DSH NEXT, so it is matched by its shape); back its wrapper so the trigger's own hover
-   fill still shows on top. Under the DeepSeek Harness theme only while a file
-   is open, the one case the chips are needed for. */
-body:not([data-hanmo-native]) :is([data-composer-stat] [class*="_pill"],[data-composer-stat]~[class*="_sep"]),
-[data-conversation-scroll]:has(.mf-root) :is([data-composer-stat] [class*="_pill"],[data-composer-stat]~[class*="_sep"]){
-  --mf-stat-bg:color-mix(in srgb,var(--cm-base,var(--dsw-alias-bg-base)) 92%,transparent);
-  background:var(--mf-stat-bg);box-shadow:0 0 0 3px var(--mf-stat-bg);border-radius:6px;
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-/* the meter's tooltip is a position:fixed child of [data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle). A
-   backdrop-filter on the root would make it the tooltip's containing block:
-   the viewport coordinates then land far outside the page, the scroll area
-   grows, the view jumps, hover is lost and the tooltip hides, in a loop (the
-   whole page flickers). So the chip and its blur live on ::before instead. */
-body:not([data-hanmo-native]) [data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle),
-[data-conversation-scroll]:has(.mf-root) [data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle){position:relative;isolation:isolate}
-body:not([data-hanmo-native]) [data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle)::before,
-[data-conversation-scroll]:has(.mf-root) [data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle)::before{
-  content:"";position:absolute;inset:-3px;z-index:-1;border-radius:9px;pointer-events:none;
-  background:color-mix(in srgb,var(--cm-base,var(--dsw-alias-bg-base)) 92%,transparent);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* the stats row under the composer (turns · steps · tok/s, tokens · cache,
+   the context ring) sits on one capsule of frosted glass: a translucent tint
+   of the page colour over a strong blur, a hairline edge and a top highlight,
+   so the sky and any text scrolling behind show through softly while the
+   figures stay readable. It used to be one near-opaque chip per pill, each
+   with its own small blur; Firefox blurs a backdrop with transparent pixels
+   past the element's edge, so on chips that small the whole chip turned into
+   a grey smudge. One wider capsule leaves room for the blur to settle and
+   reads as a single bar in every browser.
+   The capsule is a ::before of the dock, never the dock itself: a
+   backdrop-filter on an ancestor of the context meter would make it the
+   containing block of the meter's position:fixed hint, which then lands off
+   the page and the view flickers. Glass mode empties bg-base inside the
+   frame, so the tint reads the colour captured on <body> (--cm-base) first.
+   Under the DeepSeek Harness theme only while a file is open, the one case
+   where something scrolls under the row. */
+body:not([data-hanmo-native]) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle),
+[data-conversation-scroll]:has(.mf-root) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle){
+  --mf-glass-base:var(--cm-base,var(--dsw-alias-bg-base,#fff));
+  --mf-glass-ink:var(--dsw-alias-label-primary,#1d2129);
+  position:relative;isolation:isolate;padding:2px 6px;margin-top:2px;border-radius:999px}
+body:not([data-hanmo-native]) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before,
+[data-conversation-scroll]:has(.mf-root) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mf-glass-base) 62%,transparent),color-mix(in srgb,var(--mf-glass-base) 46%,transparent));
+  box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--mf-glass-ink) 13%,transparent),
+    inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),
+    0 6px 18px -10px color-mix(in srgb,var(--mf-glass-ink) 38%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+body[data-ds-dark-theme]:not([data-hanmo-native]) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before,
+body[data-ds-dark-theme] [data-conversation-scroll]:has(.mf-root) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mf-glass-base) 58%,transparent),color-mix(in srgb,var(--mf-glass-base) 44%,transparent));
+  box-shadow:inset 0 0 0 .5px color-mix(in srgb,#fff 14%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 6px 18px -10px rgba(0,0,0,.6)}
+/* the pills' own hover fill still shows on the glass */
+body:not([data-hanmo-native]) [data-composer-dock] :is([data-composer-stat] button[class*="_pill"],button[aria-haspopup="dialog"]:has(> svg circle)){border-radius:999px}
+/* Firefox samples transparent pixels past an element's edge when it blurs the
+   backdrop, so a bar this short turns into a grey smudge with a fuzzy rim.
+   There the capsule is clear tinted glass instead: no blur, a little more
+   tint so text passing behind stays faint, the same edge and highlight. */
+@supports (-moz-appearance:none){
+body:not([data-hanmo-native]) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before,
+[data-conversation-scroll]:has(.mf-root) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mf-glass-base) 80%,transparent),color-mix(in srgb,var(--mf-glass-base) 70%,transparent))}
+body[data-ds-dark-theme]:not([data-hanmo-native]) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before,
+body[data-ds-dark-theme] [data-conversation-scroll]:has(.mf-root) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mf-glass-base) 78%,transparent),color-mix(in srgb,var(--mf-glass-base) 68%,transparent))}
+}
 .mf-hl{padding:6px 8px 0}
 /* view-mode strip under the tab bar: a quiet segmented control (预览 / 源码 /
    编辑); in edit mode it also carries the save state and the actions */
