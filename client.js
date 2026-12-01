@@ -5720,54 +5720,33 @@ body:not([data-hanmo-native]) :is([data-composer-stat] [class*="_pill"]){color:c
 body:not([data-hanmo-native]) :is([data-composer-stat] button[class*="_pill"]:hover,[data-composer-stat] button[class*="_pill"][aria-expanded=true]){color:var(--dsw-alias-label-primary)}
 body:not([data-hanmo-native]) :is([data-composer-stat]~[class*="_sep"]){color:color-mix(in srgb,var(--dsw-alias-label-primary) 45%,transparent)}
 body:not([data-hanmo-native]) [data-composer-dock] [class*="_root"] > button[aria-haspopup="dialog"]:has(> svg circle):not(:hover):not([aria-expanded=true]){color:color-mix(in srgb,var(--dsw-alias-label-primary) 82%,transparent)}
-/* the stats row under the composer (turns · steps · tok/s, tokens · cache,
-   the context ring) sits on one capsule of frosted glass: a translucent tint
-   of the page colour over a strong blur, a hairline edge and a top highlight,
-   so the sky and any text scrolling behind show through softly while the
-   figures stay readable. It used to be one near-opaque chip per pill, each
-   with its own small blur; Firefox blurs a backdrop with transparent pixels
-   past the element's edge, so on chips that small the whole chip turned into
-   a grey smudge. One wider capsule leaves room for the blur to settle and
-   reads as a single bar in every browser.
-   The capsule is a ::before of the dock, never the dock itself: a
-   backdrop-filter on an ancestor of the context meter would make it the
-   containing block of the meter's position:fixed hint, which then lands off
-   the page and the view flickers. Glass mode empties bg-base inside the
-   frame, so the tint reads the colour captured on <body> (--cm-base) first.
-   Under the DeepSeek Harness theme only while a file is open, the one case
-   where something scrolls under the row. */
-body:not([data-hanmo-native]) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle),
-[data-conversation-scroll]:has(.mf-root) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle){
+/* the stats under the composer (turns · steps · tok/s, tokens · cache, the
+   context ring) each sit on their own chip of frosted glass: a translucent
+   tint of the page colour over a blur, a hairline edge and a faint top
+   highlight. Text scrolling behind shows through as a soft smudge while the
+   figures stay readable. The chips are ::before layers of the wrappers (the
+   stat anchors and the meter's root), never on the controls themselves: a
+   backdrop-filter on an ancestor of the meter would make it the containing
+   block of its position:fixed hint, which then lands off the page and the
+   view flickers, and the pills' own hover fill still paints on top. Glass
+   mode empties bg-base inside the frame, so the tint reads the colour
+   captured on <body> (--cm-base) first. Under the DeepSeek Harness theme only
+   while a file is open, the one case where something scrolls under the row. */
+body:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle)),
+[data-conversation-scroll]:has(.mf-root) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle)){
   --mf-glass-base:var(--cm-base,var(--dsw-alias-bg-base,#fff));
   --mf-glass-ink:var(--dsw-alias-label-primary,#1d2129);
-  position:relative;isolation:isolate;padding:2px 6px;margin-top:2px;border-radius:999px}
-body:not([data-hanmo-native]) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before,
-[data-conversation-scroll]:has(.mf-root) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--mf-glass-base) 62%,transparent),color-mix(in srgb,var(--mf-glass-base) 46%,transparent));
-  box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--mf-glass-ink) 13%,transparent),
-    inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),
-    0 6px 18px -10px color-mix(in srgb,var(--mf-glass-ink) 38%,transparent);
-  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
-body[data-ds-dark-theme]:not([data-hanmo-native]) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before,
-body[data-ds-dark-theme] [data-conversation-scroll]:has(.mf-root) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before{
-  background:linear-gradient(180deg,color-mix(in srgb,var(--mf-glass-base) 58%,transparent),color-mix(in srgb,var(--mf-glass-base) 44%,transparent));
-  box-shadow:inset 0 0 0 .5px color-mix(in srgb,#fff 14%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 6px 18px -10px rgba(0,0,0,.6)}
-/* the pills' own hover fill still shows on the glass */
-body:not([data-hanmo-native]) [data-composer-dock] :is([data-composer-stat] button[class*="_pill"],button[aria-haspopup="dialog"]:has(> svg circle)){border-radius:999px}
-/* Firefox samples transparent pixels past an element's edge when it blurs the
-   backdrop, so a bar this short turns into a grey smudge with a fuzzy rim.
-   There the capsule is clear tinted glass instead: no blur, a little more
-   tint so text passing behind stays faint, the same edge and highlight. */
-@supports (-moz-appearance:none){
-body:not([data-hanmo-native]) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before,
-[data-conversation-scroll]:has(.mf-root) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before{
-  -webkit-backdrop-filter:none;backdrop-filter:none;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--mf-glass-base) 80%,transparent),color-mix(in srgb,var(--mf-glass-base) 70%,transparent))}
-body[data-ds-dark-theme]:not([data-hanmo-native]) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before,
-body[data-ds-dark-theme] [data-conversation-scroll]:has(.mf-root) [data-composer-dock]:has([data-composer-stat],button[aria-haspopup="dialog"]>svg circle)::before{
-  background:linear-gradient(180deg,color-mix(in srgb,var(--mf-glass-base) 78%,transparent),color-mix(in srgb,var(--mf-glass-base) 68%,transparent))}
-}
+  position:relative;isolation:isolate}
+body:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before,
+[data-conversation-scroll]:has(.mf-root) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before{
+  content:"";position:absolute;inset:-3px;z-index:-1;pointer-events:none;border-radius:9px;
+  background:color-mix(in srgb,var(--mf-glass-base) 56%,transparent);
+  box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--mf-glass-ink) 12%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent);
+  -webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5)}
+body[data-ds-dark-theme]:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before,
+body[data-ds-dark-theme] [data-conversation-scroll]:has(.mf-root) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before{
+  background:color-mix(in srgb,var(--mf-glass-base) 52%,transparent);
+  box-shadow:inset 0 0 0 .5px color-mix(in srgb,#fff 12%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)}
 .mf-hl{padding:6px 8px 0}
 /* view-mode strip under the tab bar: a quiet segmented control (预览 / 源码 /
    编辑); in edit mode it also carries the save state and the actions */
