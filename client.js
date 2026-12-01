@@ -1159,7 +1159,7 @@ body[data-cm-ui] ${F} [class*="_centerCol"] :is([class*="_headerActions"], [clas
     function beamDuration(w, h, r = 8) { return Math.max(2000, beamPath(w, h, r).total / BEAM_SPEED * 1000); }
 
     function attach(root) {
-      root.setAttribute(ATTR, '1.7.1'); // value = plugin build, handy to confirm a reload took effect
+      root.setAttribute(ATTR, '1.7.2'); // value = plugin build, handy to confirm a reload took effect
       const tracks = new Map(); // container -> { hl, row, s, v, at, raf, restore }
 
       function trackFor(box, kind) {
@@ -1453,7 +1453,9 @@ body[data-cm-ui] ${F} [class*="_centerCol"] :is([class*="_headerActions"], [clas
             if (pad > 0 || alphaOf(cs.backgroundColor) > 0.02 || cs.backgroundImage !== 'none') {
               const padL = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
               const padR = parseFloat(cs.paddingRight) + parseFloat(cs.borderRightWidth);
-              out = out.concat([...el.getClientRects()].map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom, padL, padR })));
+              const padT = parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth);
+              const padB = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth);
+              out = out.concat([...el.getClientRects()].map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom, padL, padR, padT, padB })));
             }
           }
         }
@@ -1468,7 +1470,13 @@ body[data-cm-ui] ${F} [class*="_centerCol"] :is([class*="_headerActions"], [clas
           for (const p of boxes) {
             // the element fragment on this line holding this text rect
             if (p.r < r.left - 0.5 || p.l > r.right + 0.5 || p.b < r.top || p.t > r.bottom) continue;
-            t = Math.min(t, p.t); b = Math.max(b, p.b);
+            // An inline-flex / inline-block pill whose text wraps is one box
+            // spanning several lines: only the first line reaches up to its
+            // top edge and only the last line down to its bottom, or every
+            // line's band would cover the whole pill and the bands overlap.
+            const lh = r.bottom - r.top;
+            if (r.top - p.t - p.padT < lh * 0.6) t = Math.min(t, p.t);
+            if (p.b - r.bottom - p.padB < lh * 0.6) b = Math.max(b, p.b);
             if (r.left - p.l <= p.padL + 1.5) l = Math.min(l, p.l);
             if (p.r - r.right <= p.padR + 1.5) rr = Math.max(rr, p.r);
           }
