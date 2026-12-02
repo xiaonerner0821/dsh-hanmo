@@ -5751,25 +5751,6 @@ body[data-ds-dark-theme]:not([data-hanmo-native]) :is([data-composer-stat],[data
 body[data-ds-dark-theme] [data-conversation-scroll]:has(.mf-root) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before{
   background:color-mix(in srgb,var(--mf-glass-base) 52%,transparent);
   box-shadow:inset 0 0 0 .5px color-mix(in srgb,#fff 12%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)}
-/* Firefox: DSH's text shimmer (「深度求索中」, a running tool call) moves two
-   layers in opposite directions, a masked window and a counter-moving copy of
-   the text, and relies on both animations staying in lockstep. In Firefox they
-   drift apart and the copy shows as a second, offset line of text. There the
-   shimmer is one gradient clipped to the glyphs, moved by a single animation:
-   the same band, the same colours and timing, nothing to fall out of step.
-   Matched by structure ([data-shimmer] with its content first and the
-   aria-hidden decoration after), not by DSH's hashed class names. */
-@supports (-moz-appearance:none){
-body:not([data-hanmo-native]) [data-shimmer] > span[aria-hidden="true"]{display:none}
-body:not([data-hanmo-native]) [data-shimmer] > span:first-child{
-  background-image:linear-gradient(105deg,currentColor 0 40%,var(--dsw-alias-label-shimmer,currentColor) 50%,currentColor 60% 100%);
-  background-size:300% 100%;background-repeat:no-repeat;background-position:100% 0;
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  animation:cm-text-shimmer 1.5s steps(48,end) .3s infinite}
-@keyframes cm-text-shimmer{0%{background-position:100% 0}66.6667%,to{background-position:0 0}}
-@media (prefers-reduced-motion:reduce){body:not([data-hanmo-native]) [data-shimmer] > span:first-child{animation:none;-webkit-text-fill-color:currentColor;background:none}}
-}
-/* end firefox shimmer */
 .mf-hl{padding:6px 8px 0}
 /* view-mode strip under the tab bar: a quiet segmented control (预览 / 源码 /
    编辑); in edit mode it also carries the save state and the actions */
