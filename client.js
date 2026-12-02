@@ -2643,6 +2643,16 @@ body[data-cm-ui] ${F} [class*="_centerCol"] :is([class*="_headerActions"], [clas
       const dark = darkScheme || !!v.inkOnSky;
       // (0,2,2)+: beats Han's `html body[data-ds-dark-theme]` palette and
       // DSH's own `body[data-ds-dark-theme]` shiki colours
+      // the stats chips under the composer: a firm tint of the theme's own
+      // horizon over the page colour, built here once per theme so both
+      // browsers paint the identical opaque value instead of each resolving
+      // --cm-base / colour-mix its own way (Chromium sampled the page behind
+      // the composer, Firefox the sky: the chips came out white vs orange).
+      const chipTone = (theme, isDark) => {
+        const stops = Array.isArray(theme.sky) && theme.sky.length ? theme.sky : null;
+        const horizon = stops ? stops[stops.length - 1][0] : theme.bg;
+        return `color-mix(in srgb, ${horizon} ${isDark ? 24 : 46}%, ${theme.l1})`;
+      };
       const B = `html:root body[data-cm-theme="${id}"]${darkScheme ? '[data-ds-dark-theme]' : ':not([data-ds-dark-theme])'}`;
       const m = (c, p) => `color-mix(in srgb, ${c} ${p}%, transparent)`;
       const sh = dark ? '2, 4, 8' : '15, 30, 50';
@@ -2658,6 +2668,7 @@ ${surfaces}
 ${B} ${S}, ${B} ${F} {
   --cm-fill: ${v.l1};
   --cm-fill-hover: ${v.l2};
+  --cm-chip: ${chipTone(v, dark)};
   --cm-edge: ${m(v.accent, dark ? 30 : 36)};
   --cm-edge-hot: ${m(v.accent, 80)};
   --cm-glow: 0 0 0 .5px ${m(v.accent, 10)}, 0 1px 2px rgba(${sh}, ${dark ? .35 : .08});
@@ -5725,12 +5736,12 @@ body:not([data-hanmo-native]) :is([data-composer-stat] button[class*="_pill"]:ho
 body:not([data-hanmo-native]) :is([data-composer-stat]~[class*="_sep"]){color:color-mix(in srgb,var(--dsw-alias-label-primary) 45%,transparent)}
 body:not([data-hanmo-native]) [data-composer-dock] [class*="_root"] > button[aria-haspopup="dialog"]:has(> svg circle):not(:hover):not([aria-expanded=true]){color:color-mix(in srgb,var(--dsw-alias-label-primary) 82%,transparent)}
 /* the stats under the composer (turns · steps · tok/s, tokens · cache, the
-   context ring) each sit on their own chip of tinted glass: a translucent
-   tint of the page colour, a hairline edge and a faint top highlight. No
-   backdrop blur: the chip sits inside an isolated group, and browsers differ
-   on whether a backdrop-filter there sees the page behind that group
-   (Chromium does, Firefox does not), so the same rule came out whiter in Edge
-   than in Firefox. A plain tint looks the same everywhere. The chips are ::before layers of the wrappers (the
+   context ring) each sit on their own chip: one opaque tone the theme computes
+   (--cm-chip: its horizon mixed into the page colour), a hairline edge and a
+   faint top highlight. Opaque, so text scrolling behind never shows through;
+   one value from the theme, so Edge and Firefox paint exactly the same chip
+   (a translucent tint let each browser resolve the backdrop its own way, and
+   the chips came out white in Edge and orange in Firefox). The chips are ::before layers of the wrappers (the
    stat anchors and the meter's root), never on the controls themselves: a
    backdrop-filter on an ancestor of the meter would make it the containing
    block of its position:fixed hint, which then lands off the page and the
@@ -5746,12 +5757,8 @@ body:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [cla
 body:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before,
 [data-conversation-scroll]:has(.mf-root) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before{
   content:"";position:absolute;inset:-3px;z-index:-1;pointer-events:none;border-radius:9px;
-  background:color-mix(in srgb,var(--mf-glass-base) 56%,transparent);
-  box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--mf-glass-ink) 12%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent);}
-body[data-ds-dark-theme]:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before,
-body[data-ds-dark-theme] [data-conversation-scroll]:has(.mf-root) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before{
-  background:color-mix(in srgb,var(--mf-glass-base) 52%,transparent);
-  box-shadow:inset 0 0 0 .5px color-mix(in srgb,#fff 12%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)}
+  background:var(--cm-chip,color-mix(in srgb,var(--cm-base,var(--dsw-alias-bg-base,#fff)) 82%,transparent));
+  box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--mf-glass-ink) 14%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent);}
 .mf-hl{padding:6px 8px 0}
 /* view-mode strip under the tab bar: a quiet segmented control (预览 / 源码 /
    编辑); in edit mode it also carries the save state and the actions */
