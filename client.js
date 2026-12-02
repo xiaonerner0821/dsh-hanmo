@@ -5725,10 +5725,12 @@ body:not([data-hanmo-native]) :is([data-composer-stat] button[class*="_pill"]:ho
 body:not([data-hanmo-native]) :is([data-composer-stat]~[class*="_sep"]){color:color-mix(in srgb,var(--dsw-alias-label-primary) 45%,transparent)}
 body:not([data-hanmo-native]) [data-composer-dock] [class*="_root"] > button[aria-haspopup="dialog"]:has(> svg circle):not(:hover):not([aria-expanded=true]){color:color-mix(in srgb,var(--dsw-alias-label-primary) 82%,transparent)}
 /* the stats under the composer (turns · steps · tok/s, tokens · cache, the
-   context ring) each sit on their own chip of frosted glass: a translucent
-   tint of the page colour over a blur, a hairline edge and a faint top
-   highlight. Text scrolling behind shows through as a soft smudge while the
-   figures stay readable. The chips are ::before layers of the wrappers (the
+   context ring) each sit on their own chip of tinted glass: a translucent
+   tint of the page colour, a hairline edge and a faint top highlight. No
+   backdrop blur: the chip sits inside an isolated group, and browsers differ
+   on whether a backdrop-filter there sees the page behind that group
+   (Chromium does, Firefox does not), so the same rule came out whiter in Edge
+   than in Firefox. A plain tint looks the same everywhere. The chips are ::before layers of the wrappers (the
    stat anchors and the meter's root), never on the controls themselves: a
    backdrop-filter on an ancestor of the meter would make it the containing
    block of its position:fixed hint, which then lands off the page and the
@@ -5745,8 +5747,7 @@ body:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [cla
 [data-conversation-scroll]:has(.mf-root) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before{
   content:"";position:absolute;inset:-3px;z-index:-1;pointer-events:none;border-radius:9px;
   background:color-mix(in srgb,var(--mf-glass-base) 56%,transparent);
-  box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--mf-glass-ink) 12%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent);
-  -webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5)}
+  box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--mf-glass-ink) 12%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent);}
 body[data-ds-dark-theme]:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before,
 body[data-ds-dark-theme] [data-conversation-scroll]:has(.mf-root) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before{
   background:color-mix(in srgb,var(--mf-glass-base) 52%,transparent);
