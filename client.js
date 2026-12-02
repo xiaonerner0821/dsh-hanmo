@@ -2842,32 +2842,36 @@ ${MN} ${F} [class*="_centerCol"] {
  * get the full ink, and the tabs a tighter, darker setting than the rest */
 ${MN} ${F} [class*="_centerCol"] [class*="_header"]:has(> [class*="_tabs"]) :is([class*="_tab"], button) { color: color-mix(in srgb, ${v.text} 90%, ${v.bg}); }
 ${MN} ${F} [class*="_centerCol"] [class*="_header"]:has(> [class*="_tabs"]) :is([class*="_tab"][aria-selected="true"], [class*="_tabActive"]) { color: ${v.text}; font-weight: 500; }
+/* The header selector below names DSH's header bars by class root, and the
+ * collapsible rows in the transcript (tool calls, reasoning, the running
+ * status) carry the same root on their disclosure header: those are excluded,
+ * or every tool row got the header's halo and inks. */
 /* the conversation header (title, mode / agents / jobs labels, view tabs, the
  * session tab strip) sits on the brightest band of the sky: its grey labels
  * take the theme's ink at near-full strength, and every glyph gets a soft halo
  * of the page tone, so they hold over ripples, sun glow and bubbles */
-${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]) {
+${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]):not([data-disclosure-header], [data-disclosure-header] *, [data-chat-flow-kind] *) {
   --dsw-alias-label-secondary: color-mix(in srgb, ${v.text} 94%, ${v.bg});
   --dsw-alias-label-tertiary: color-mix(in srgb, ${v.text} 86%, ${v.bg});
   --dsw-alias-label-caption: color-mix(in srgb, ${v.text} 76%, ${v.bg});
   text-shadow: 0 0 6px ${m(v.bg, dark ? 92 : 85)}, 0 0 2px ${m(v.bg, dark ? 85 : 75)};
 }
-${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]) :is([class*="_tab"], button, [class*="_count"]) { color: color-mix(in srgb, ${v.text} 90%, ${v.bg}); }
+${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]):not([data-disclosure-header], [data-disclosure-header] *, [data-chat-flow-kind] *) :is([class*="_tab"], button, [class*="_count"]) { color: color-mix(in srgb, ${v.text} 90%, ${v.bg}); }
 /* the agent-preset label (创造模式 etc.) sits on DSH's translucent fill pill,
  * which over a lit sky reads as a dark smudge under the text; its neighbours
  * (agents, jobs) are bare text. Drop the pill so the row reads as one line. */
-${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]) span[class*="_label"][title] { background: none !important; }
+${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]):not([data-disclosure-header], [data-disclosure-header] *, [data-chat-flow-kind] *) span[class*="_label"][title] { background: none !important; }
 ${v.topBand ? `/* deep band overhead (v.topBand): the header's text sits on it in light ink,
  * with a faint dark halo instead of the page-coloured one */
-${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]) {
+${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]):not([data-disclosure-header], [data-disclosure-header] *, [data-chat-flow-kind] *) {
   --dsw-alias-label-primary: #f4f5ff;
   --dsw-alias-label-secondary: rgba(240, 242, 255, .9);
   --dsw-alias-label-tertiary: rgba(236, 238, 255, .8);
   --dsw-alias-label-caption: rgba(232, 234, 255, .72);
   color: #f4f5ff; text-shadow: 0 1px 2px rgba(20, 24, 70, .35);
 }
-${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]) :is([class*="_tab"], button, [class*="_count"]) { color: rgba(240, 242, 255, .9); }
-${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]) :is([class*="_tab"][aria-selected="true"], [class*="_tabActive"]) { color: #ffffff; }
+${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]):not([data-disclosure-header], [data-disclosure-header] *, [data-chat-flow-kind] *) :is([class*="_tab"], button, [class*="_count"]) { color: rgba(240, 242, 255, .9); }
+${MN} ${F} [class*="_centerCol"] :is(header, [class*="_header"]):not([data-disclosure-header], [data-disclosure-header] *, [data-chat-flow-kind] *) :is([class*="_tab"][aria-selected="true"], [class*="_tabActive"]) { color: #ffffff; }
 ${SB} ${S} [class*="_logoRow"] { color: #f4f5ff; --dsw-alias-label-primary: #f4f5ff; --dsw-alias-label-secondary: rgba(240, 242, 255, .9); --dsw-alias-label-tertiary: rgba(236, 238, 255, .8); }` : ''}
 /* dsh-multi-session tabs on the sky: the active tab was a solid page-colour
  * slab (bg-layer-1), a dark block over a lit sea. Make it a frosted pane of the
@@ -5747,6 +5751,25 @@ body[data-ds-dark-theme]:not([data-hanmo-native]) :is([data-composer-stat],[data
 body[data-ds-dark-theme] [data-conversation-scroll]:has(.mf-root) :is([data-composer-stat],[data-composer-dock] [class*="_root"]:has(> button[aria-haspopup="dialog"] > svg circle))::before{
   background:color-mix(in srgb,var(--mf-glass-base) 52%,transparent);
   box-shadow:inset 0 0 0 .5px color-mix(in srgb,#fff 12%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)}
+/* Firefox: DSH's text shimmer (「深度求索中」, a running tool call) moves two
+   layers in opposite directions, a masked window and a counter-moving copy of
+   the text, and relies on both animations staying in lockstep. In Firefox they
+   drift apart and the copy shows as a second, offset line of text. There the
+   shimmer is one gradient clipped to the glyphs, moved by a single animation:
+   the same band, the same colours and timing, nothing to fall out of step.
+   Matched by structure ([data-shimmer] with its content first and the
+   aria-hidden decoration after), not by DSH's hashed class names. */
+@supports (-moz-appearance:none){
+body:not([data-hanmo-native]) [data-shimmer] > span[aria-hidden="true"]{display:none}
+body:not([data-hanmo-native]) [data-shimmer] > span:first-child{
+  background-image:linear-gradient(105deg,currentColor 0 40%,var(--dsw-alias-label-shimmer,currentColor) 50%,currentColor 60% 100%);
+  background-size:300% 100%;background-repeat:no-repeat;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:cm-text-shimmer 1.5s steps(48,end) .3s infinite}
+@keyframes cm-text-shimmer{0%{background-position:100% 0}66.6667%,to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){body:not([data-hanmo-native]) [data-shimmer] > span:first-child{animation:none;-webkit-text-fill-color:currentColor;background:none}}
+}
+/* end firefox shimmer */
 .mf-hl{padding:6px 8px 0}
 /* view-mode strip under the tab bar: a quiet segmented control (预览 / 源码 /
    编辑); in edit mode it also carries the save state and the actions */
