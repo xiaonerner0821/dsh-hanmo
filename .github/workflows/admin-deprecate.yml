@@ -1,0 +1,39 @@
+name: admin-deprecate
+
+# 手动维护用：把某个包（或版本范围）标记为弃用，改 npm 上的说明文字。
+# 认证用仓库 Secret NPM_TOKEN（细粒度令牌，含 @xiaonerner0821 作用域的读写权限）。
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: '包名加版本范围，例如 @xiaonerner0821/dsh-hanmo@"*"'
+        required: true
+      message:
+        description: '弃用说明，显示在 npm 页面上'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deprecate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: 标记弃用
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          SPEC: ${{ inputs.spec }}
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+          npm install -g npm@latest
+          NPMRC="$RUNNER_TEMP/.npmrc"
+          echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPMRC"
+          export NPM_CONFIG_USERCONFIG="$NPMRC"
+          export NODE_AUTH_TOKEN="$NPM_TOKEN"
+          npm deprecate "$SPEC" "$MESSAGE"
+          echo "--- 现在的状态"
+          npm view "$SPEC" deprecated --json || true
