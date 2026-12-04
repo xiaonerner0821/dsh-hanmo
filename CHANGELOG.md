@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.7.6
+
+First version published to npm as `@xiaonerner0821/dsh-hanmo`, by the release
+workflow on a version tag (GitHub Actions, provenance signed).
+
+- The stats row under the composer takes one opaque tone from the theme, so Edge
+  and Firefox paint the same chip and text scrolling behind never shows through.
+- The conversation header's halo no longer reaches the tool and reasoning rows in
+  the transcript.
+- Selecting inline code that wraps no longer stacks a full-height highlight band
+  on every line.
+- File preview: the address bar has extension badges, a raised active tab, and a
+  breadcrumb path that copies the whole path on click.
+
 ## 1.0.0
 
 First public release. Earlier builds (1.9.x) were private and shipped as
