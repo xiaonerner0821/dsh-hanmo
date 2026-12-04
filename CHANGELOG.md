@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.9
+
+Documentation only: the install section leads with `dsh plugin --profile web add dsh-hanmo`.
+
 ## 1.7.8
 
 Documentation only: the install section now also shows the shell form `dsh plugin --profile web add dsh-hanmo`.

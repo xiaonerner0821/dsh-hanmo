@@ -31,15 +31,15 @@ Full 33-second film: [hanmo-daynight.mp4](https://github.com/xiaonerner0821/dsh-
 
 ## Install
 
-From npm, in DSH: open **Settings > Plugins** and install the package `dsh-hanmo`, or ask the agent to install that bundle. Refresh the page afterwards.
-
-The same from a shell:
+From the command line (recommended):
 
 ```sh
 dsh plugin --profile web add dsh-hanmo
 ```
 
-Replace `web` with your profile name.
+Replace `web` with your profile name (the Web profile is `web`).
+
+Or in DSH: open **Settings > Plugins** and install the package `dsh-hanmo`, or ask the agent to install that bundle. Refresh the page afterwards.
 
 From a local checkout:
 

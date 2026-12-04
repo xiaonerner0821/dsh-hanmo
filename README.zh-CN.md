@@ -31,15 +31,15 @@
 
 ## 安装
 
-从 npm 安装：在 DSH 里打开 **设置 > 插件**，安装 `dsh-hanmo`；也可以直接让智能体安装这个 bundle。装好后刷新页面。
-
-也可以在命令行里装：
+命令行安装（推荐）：
 
 ```sh
 dsh plugin --profile web add dsh-hanmo
 ```
 
-`web` 换成你的配置名。
+`web` 换成你的配置名（Web 端就是 `web`）。
+
+也可以在 DSH 里打开 **设置 > 插件**，安装 `dsh-hanmo`；或直接让智能体安装这个 bundle。装好后刷新页面。
 
 从本地源码安装：
 
