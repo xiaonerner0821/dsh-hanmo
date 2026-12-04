@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@xiaonerner0821/dsh-hanmo',
+  id: 'dsh-hanmo',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -1159,7 +1159,7 @@ body[data-cm-ui] ${F} [class*="_centerCol"] :is([class*="_headerActions"], [clas
     function beamDuration(w, h, r = 8) { return Math.max(2000, beamPath(w, h, r).total / BEAM_SPEED * 1000); }
 
     function attach(root) {
-      root.setAttribute(ATTR, '1.7.6'); // value = plugin build, handy to confirm a reload took effect
+      root.setAttribute(ATTR, '1.7.7'); // value = plugin build, handy to confirm a reload took effect
       const tracks = new Map(); // container -> { hl, row, s, v, at, raf, restore }
 
       function trackFor(box, kind) {
@@ -1720,7 +1720,7 @@ body[data-cm-ui] ${F} [class*="_centerCol"] :is([class*="_headerActions"], [clas
         };
       }, [off]);
       return h(React.Fragment, null,
-        h('style', { 'data-plugin': '@xiaonerner0821/dsh-hanmo' }, CSS),
+        h('style', { 'data-plugin': 'dsh-hanmo' }, CSS),
         h('span', { ref, hidden: true, 'aria-hidden': 'true' }));
     }
 
@@ -3279,7 +3279,7 @@ body[data-cm-goal-folded][data-cm-goal-fold-style="pill"] [data-goal-bar] [class
         paint();
       };
       const css = document.createElement('style');
-      css.dataset.plugin = '@xiaonerner0821/dsh-hanmo:goal-fold';
+      css.dataset.plugin = 'dsh-hanmo:goal-fold';
       css.textContent = GOAL_FOLD_CSS;
       document.head.append(css);
       let raf = 0;
@@ -3346,7 +3346,7 @@ body[data-cm-queue-folded] [data-queue-dock] [class*="_row"] [class*="_preview"]
         paint();
       };
       const css = document.createElement('style');
-      css.dataset.plugin = '@xiaonerner0821/dsh-hanmo:queue-fold';
+      css.dataset.plugin = 'dsh-hanmo:queue-fold';
       css.textContent = QUEUE_FOLD_CSS;
       document.head.append(css);
       let raf = 0;
@@ -3619,7 +3619,7 @@ body[data-cm-wp]:not([data-hanmo-native]) ${F} [class*="_centerCol"] [class*="_u
       const save = () => { try { localStorage.setItem(THEME_KEY, JSON.stringify(state)); } catch { /* private mode */ } };
       const notify = () => { for (const fn of listeners) fn(); };
       const sheet = document.createElement('style');
-      sheet.dataset.plugin = '@xiaonerner0821/dsh-hanmo:theme';
+      sheet.dataset.plugin = 'dsh-hanmo:theme';
       const cache = new Map();
       const registered = new Map(); // dsh id -> [theme id, scheme]
       const disposers = [];
@@ -5959,7 +5959,7 @@ body:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [cla
         // embedded Latin fonts + popover styles live for the whole plugin run
         ctx.effect(() => {
           const el = document.createElement('style');
-          el.dataset.plugin = '@xiaonerner0821/dsh-hanmo:fonts';
+          el.dataset.plugin = 'dsh-hanmo:fonts';
           el.textContent = `${FONT_FACES}\n${AP_CSS}\n${GLASS_CSS}`;
           document.head.append(el);
           return () => el.remove();
@@ -5976,7 +5976,7 @@ body:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [cla
         // PDF / Office and other rich formats stay in the sidebar.
         ctx.effect(() => {
           const css = document.createElement('style');
-          css.dataset.plugin = '@xiaonerner0821/dsh-hanmo:file-tab';
+          css.dataset.plugin = 'dsh-hanmo:file-tab';
           css.textContent = FILE_TAB_CSS;
           document.head.append(css);
           return () => css.remove();
@@ -6086,7 +6086,7 @@ body:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [cla
           };
           const linkTimer = setInterval(linkTick, 150);
           const linkCss = document.createElement('style');
-          linkCss.dataset.plugin = '@xiaonerner0821/dsh-hanmo:link-view';
+          linkCss.dataset.plugin = 'dsh-hanmo:link-view';
           linkCss.textContent = `
 /* a link page over the main panel: DSH's right-sidebar panel, moved by CSS
  * only, to the conversation column's box, opaque, above the column */
@@ -6172,7 +6172,7 @@ body[data-cm-link-view] [data-sidebar-right-session][data-sidebar-right-open] [d
           svg.setAttribute('width', '0');
           svg.setAttribute('height', '0');
           svg.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;visibility:hidden;overflow:hidden';
-          svg.dataset.plugin = '@xiaonerner0821/dsh-hanmo:glass';
+          svg.dataset.plugin = 'dsh-hanmo:glass';
           const filter = document.createElementNS(NS, 'filter');
           for (const [k, v] of Object.entries({ id: 'cm-lg-edge-refraction', x: '-10%', y: '-10%', width: '120%', height: '120%', filterUnits: 'objectBoundingBox', 'color-interpolation-filters': 'sRGB' })) filter.setAttribute(k, v);
           const disp = document.createElementNS(NS, 'feDisplacementMap');
@@ -6208,7 +6208,7 @@ body[data-cm-link-view] [data-sidebar-right-session][data-sidebar-right-open] [d
         const wallpaper = wallpaperStore(() => themes.repaint());
         ctx.effect(() => {
           const css = document.createElement('style');
-          css.dataset.plugin = '@xiaonerner0821/dsh-hanmo:wallpaper';
+          css.dataset.plugin = 'dsh-hanmo:wallpaper';
           css.textContent = WALLPAPER_CSS;
           document.head.append(css);
           wallpaper.load();

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.7
+
+Published to npm as the unscoped package `dsh-hanmo`, so `npm i dsh-hanmo` works. The plugin id changes from `@xiaonerner0821/dsh-hanmo` to `dsh-hanmo`.
+
 ## 1.7.6
 
 First version published to npm as `@xiaonerner0821/dsh-hanmo`, by the release
