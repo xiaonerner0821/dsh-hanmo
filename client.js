@@ -4427,7 +4427,19 @@ html body[data-ds-dark-theme]:not([data-hanmo-native]) {
         const end = address.search(/[?#]/);
         const [scope, id, ...segments] = address.slice(FILE_ADDRESS_PREFIX.length, end === -1 ? undefined : end).split('/');
         if (scope !== 'session' || !id || segments.length === 0) return undefined;
-        return { sessionId: decodeURIComponent(id), path: segments.map(decodeURIComponent).join('/') };
+        const out = { sessionId: decodeURIComponent(id), path: segments.map(decodeURIComponent).join('/') };
+        // DSH 0.4 addresses a non-local execution host as `?host=<hostId>`; a
+        // tab opened on that host must keep reading (and writing) there.
+        if (end !== -1 && address[end] === '?') {
+          const hash = address.indexOf('#', end + 1);
+          for (const part of address.slice(end + 1, hash === -1 ? undefined : hash).split('&')) {
+            if (!part.startsWith('host=')) continue;
+            const hostId = decodeURIComponent(part.slice(5));
+            if (hostId) out.hostId = hostId;
+            break;
+          }
+        }
+        return out;
       } catch { return undefined; }
     }
 
@@ -4466,10 +4478,35 @@ html body[data-ds-dark-theme]:not([data-hanmo-native]) {
       }
     }
 
+    // DSH 0.4's workspaceFiles reads a WorkspaceLocation { path, hostId? } and
+    // requires the path to be absolute. The address a tab carries already holds
+    // that absolute path; the review tab's relative path is resolved against
+    // the Session's working directory before it becomes an address.
+    const locationOf = (file) => (file && file.hostId ? { hostId: file.hostId, path: file.path } : { path: file.path });
+    const cwdOfSession = (sessionId) => {
+      try {
+        const sessions = fileTabs.services && fileTabs.services.sessions;
+        const snap = sessions && sessions.list && sessions.list.getSnapshot();
+        const row = snap && snap.byId ? snap.byId[sessionId] : undefined;
+        if (!row) return undefined;
+        const pv = row.projectionValues;
+        const wd = pv && typeof pv.workingDirectory === 'string' && pv.workingDirectory ? pv.workingDirectory : undefined;
+        const cwd = wd || (typeof row.cwd === 'string' ? row.cwd : undefined);
+        return cwd || undefined;
+      } catch (_) { return undefined; }
+    };
+    const resolveSessionPath = (sessionId, path) => {
+      const raw = String(path || '').replace(/\\/g, '/').replace(/^(?:\.\/)+/, '');
+      if (/^[a-zA-Z]:\//.test(raw) || raw.startsWith('/')) return raw;
+      const cwd = cwdOfSession(sessionId);
+      if (!cwd) return undefined;
+      return `${String(cwd).replace(/\\/g, '/').replace(/\/+$/, '')}/${raw}`;
+    };
+
     function showFileInMain(file, address) {
       const { files, active } = fileTabs.get();
       const next = files.some((f) => f.address === address)
-        ? files : [...files, { address, sessionId: file.sessionId, path: file.path, name: baseName(file.path) }];
+        ? files : [...files, { address, sessionId: file.sessionId, path: file.path, name: baseName(file.path), ...(file.hostId ? { hostId: file.hostId } : {}) }];
       fileTabs.set({ files: next, active: { ...active, [file.sessionId]: address } });
       clickViewTab([FILE_VIEW_LABEL]);
     }
@@ -4549,7 +4586,9 @@ html body[data-ds-dark-theme]:not([data-hanmo-native]) {
     }
     function fileAddressFor(sessionId, path) {
       if (/^([a-zA-Z]:)?[\\/]/.test(path) || path.startsWith('~')) return undefined; // outside the working directory
-      return `${FILE_ADDRESS_PREFIX}session/${encodeURIComponent(sessionId)}/${path.split('/').map(encodeURIComponent).join('/')}`;
+      const absolute = resolveSessionPath(sessionId, path);
+      if (absolute === undefined) return undefined;
+      return `${FILE_ADDRESS_PREFIX}session/${encodeURIComponent(sessionId)}/${absolute.split('/').map(encodeURIComponent).join('/')}`;
     }
 
     const errText = (error) => (error && (error.message || error.code)) || '读取失败';
@@ -5038,7 +5077,7 @@ html body[data-ds-dark-theme]:not([data-hanmo-native]) {
         const ac = new AbortController();
         ctl.current = ac;
         setSt((s) => ({ ...s, loading: true, error: null }));
-        remote.read(file.sessionId, file.path, { offset }, ac.signal).then((res) => {
+        remote.read(file.sessionId, locationOf(file), { offset }, ac.signal).then((res) => {
           if (ac.signal.aborted) return;
           if (!res.ok) { setSt((s) => ({ ...s, loading: false, error: errText(res.error) })); return; }
           const v = res.value;
@@ -5340,7 +5379,7 @@ html body[data-ds-dark-theme]:not([data-hanmo-native]) {
         if (!remote) { setSt({ url: null, error: '文件服务不可用' }); return undefined; }
         const ac = new AbortController();
         let url = null;
-        remote.readBytes(file.sessionId, file.path, {}, ac.signal).then((res) => {
+        remote.readBytes(file.sessionId, locationOf(file), {}, ac.signal).then((res) => {
           if (ac.signal.aborted) return;
           if (!res.ok) { setSt({ url: null, error: errText(res.error) }); return; }
           const ext = extOf(file.path);
@@ -5653,7 +5692,8 @@ html body[data-ds-dark-theme]:not([data-hanmo-native]) {
         const s = fileTabs.get();
         fileTabs.set({ ...s, files: s.files.map((f) => (f.address === file.address ? { ...f, index: i } : f)) });
       };
-      const openAddr = fileAddressFor(file.sessionId, cur.path);
+      const openPath = resolveSessionPath(file.sessionId, cur.path);
+      const openAddr = openPath === undefined ? undefined : fileAddressFor(file.sessionId, cur.path);
       const counts = (f) => (f.binary ? '二进制' : f.oversized ? '过大' : null);
       return h('div', { className: 'mf-scroll' },
         h('div', { className: 'mf-rv-top' },
@@ -5673,7 +5713,7 @@ html body[data-ds-dark-theme]:not([data-hanmo-native]) {
               h(Tool, { tool: 'wrap', label: prefs.wrap ? '取消自动换行' : '自动换行', pressed: prefs.wrap, onClick: () => setPrefs({ wrap: !prefs.wrap }) },
                 prefs.wrap ? swapIcon('nowrap', icon('IconNowrapFillRegular', '↤')) : swapIcon('wrap', icon('IconWrapFillRegular', '↵'))),
               openAddr && fileKind(cur.path) !== 'sidebar'
-                ? h(Tool, { tool: 'open-file', label: '在文件预览中打开整个文件', onClick: () => showFileInMain({ sessionId: file.sessionId, path: cur.path }, openAddr) },
+                ? h(Tool, { tool: 'open-file', label: '在文件预览中打开整个文件', onClick: () => showFileInMain({ sessionId: file.sessionId, path: openPath }, openAddr) },
                   icon('IconInspectOutlineRegular', '⌕'))
                 : null,
               h(OpenWith, { key: `${file.seq}:${index}`, rev: file, index }),
@@ -6028,9 +6068,9 @@ body:not([data-hanmo-native]) :is([data-composer-stat],[data-composer-dock] [cla
           name: 'conversation.view', id: FILE_VIEW_ID, order: 15,
           label: () => FILE_VIEW_LABEL,
         }, FileTabView));
-        ctx.inject(['remote', 'remote.workspaceFiles', 'sidebarRight'], (sub) => {
+        ctx.inject(['remote', 'remote.workspaceFiles', 'sidebarRight', 'sessions'], (sub) => {
           const sr = sub.sidebarRight;
-          fileTabs.services = { files: sub.remote.workspaceFiles, sidebar: sr };
+          fileTabs.services = { files: sub.remote.workspaceFiles, sidebar: sr, sessions: sub.sessions };
           // Stop a review open before it reaches the right column. With a
           // review tab already there DSH would reveal it and re-navigate it
           // to the clicked file, so undoing it afterwards cannot keep the

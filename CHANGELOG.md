@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.13
+
+DSH 0.4.0-rc.2. The plugin now declares `^0.4.0-rc.2` in `engines.dsh`, and the main-panel file preview
+reads through the 0.4 `workspaceFiles` contract: every `read` / `readBytes` call passes a
+`WorkspaceLocation` (the absolute path together with the `?host=` execution host an address may carry)
+instead of a bare path. An address's host is kept on its tab so a file opened on a remote host keeps
+reading from that host. The "open the whole file in the preview" action on a review tab now builds the
+same absolute path from the Session's working directory before addressing it, and stays hidden when the
+directory is not known yet. Editing and saving through the plugin's own host route is unchanged.
+
 ## 1.7.12
 
 The rounded selection boxes are painted on a body-level layer above the chat column, so an overlay from
